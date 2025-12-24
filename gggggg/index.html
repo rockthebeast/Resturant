@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipe Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-bg">
+  <div class="login-wrapper">
+    <section class="login-hero">
+      <div class="login-hero-overlay"></div>
+      <div class="login-hero-content">
+        <div class="login-badge">SR</div>
+        <h1>Taste the Joy of Cooking</h1>
+        <p>Discover curated Veg & Non‑Veg recipes with step‑by‑step guidance.</p>
+        <ul>
+          <li>Quick filters for Breakfast, Lunch, Dinner</li>
+          <li>Wishlist your favorites</li>
+          <li>Beautiful dark mode</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="login-container login-card">
+      <h1 class="login-title">Sign in</h1>
+      <p class="login-sub">Welcome back to Balanna's Restaurant</p>
+      <input type="text" id="username" placeholder="Enter Username">
+      <div class="login-input-row">
+        <input class="login-pass" type="password" id="password" placeholder="Enter Password">
+        <button class="toggle-pass" onclick="togglePassword()">Show</button>
+      </div>
+      <div class="login-row">
+        <label><input type="checkbox" id="rememberMe"> Remember me</label>
+        <a href="#" class="login-link">Forgot?</a>
+      </div>
+      <button onclick="login()">Login</button>
+      <p id="login-error"></p>
+      <div class="login-small">Don’t have an account? <span class="login-link">Create one</span></div>
+    </div>
+  </div>
+  <script>
+    function login() {
+      try {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+        
+        if (user && pass) {
+          localStorage.setItem("username", user);
+          if (document.getElementById('rememberMe')?.checked) {
+            localStorage.setItem('rememberMe', 'true');
+          } else {
+            localStorage.removeItem('rememberMe');
+          }
+          window.location = "welcome.html";
+        } else {
+          const errorElement = document.getElementById("login-error");
+          if (errorElement) {
+            errorElement.innerText = "Please enter all fields!";
+          }
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        const errorElement = document.getElementById("login-error");
+        if (errorElement) {
+          errorElement.innerText = "Login failed. Please try again.";
+        }
+      }
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const btn = document.querySelector('.toggle-pass');
+      if (!input || !btn) return;
+      
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+  </script>
+</body>
+</html>

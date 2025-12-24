@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="welcome-hero">
+    <div class="welcome-overlay"></div>
+    <header class="welcome-header">
+      <h1>🍴 Balanna's Restaurant</h1>
+      <p class="subtitle">Curated recipes, crafted with love.</p>
+    </header>
+
+    <div class="welcome-content">
+      <div class="about">
+        <h2>About Our Kitchen</h2>
+        <p>
+          Discover a world of flavors inspired by classic home cooking and modern cuisine. 
+          From wholesome vegetarian delights to indulgent non-vegetarian feasts, we bring you
+          step-by-step recipes with clear ingredients, timing, and methods.
+        </p>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <h3>👨‍🍳 Chef's Special</h3>
+          <p>Weekly picks hand-selected for freshness and taste.</p>
+        </div>
+        <div class="detail-item">
+          <h3>🕒 Cooking Time</h3>
+          <p>Quick breakfasts, hearty lunches, and cozy dinners.</p>
+        </div>
+        <div class="detail-item">
+          <h3>📍 Location</h3>
+          <p>From our virtual kitchen to your home.</p>
+        </div>
+        <div class="detail-item">
+          <h3>☎️ Contact</h3>
+          <p>Email: support@recipes.app</p>
+        </div>
+      </div>
+
+      <div class="cta-buttons">
+        <button class="cta veg" onclick="chooseCategory('veg')">🥦 Explore Veg</button>
+        <button class="cta nonveg" onclick="chooseCategory('nonveg')">🍗 Explore Non-Veg</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Offer Popup -->
+  <div id="special-offer-popup" class="special-offer-popup" style="display: none;">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2>🎉 Special Offer!</h2>
+        <button class="popup-close" onclick="closeSpecialOffer()">✖</button>
+      </div>
+      <div class="popup-body">
+        <div id="offer-content">
+          <!-- Offer content will be populated here -->
+        </div>
+        <button class="offer-btn" onclick="closeSpecialOffer()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function chooseCategory(type) {
+      // Show special offer popup first
+      showSpecialOffer(type);
+      
+      // After a delay, navigate to home page
+      setTimeout(() => {
+        localStorage.setItem("startCategory", type);
+        window.location = `home.html?category=${encodeURIComponent(type)}`;
+      }, 3000); // 3 second delay to show the offer
+    }
+    
+    function showSpecialOffer(type) {
+      const popup = document.getElementById('special-offer-popup');
+      const content = document.getElementById('offer-content');
+      
+      if (type === 'veg') {
+        content.innerHTML = `
+          <div style="text-align: center; padding: 20px;">
+            <img src="./image/biriyani.jpg" alt="Veg Thali" style="width: 200px; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">
+            <h3 style="color: #4caf50; margin-bottom: 10px;">🥦 Veg Thali Special Offer!</h3>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;"><strong>Buy any Veg Thali and get a FREE ice cream!</strong></p>
+            <p style="color: #666; font-size: 0.9rem;">This offer will be available in the home page</p>
+          </div>
+        `;
+      } else if (type === 'nonveg') {
+        content.innerHTML = `
+          <div style="text-align: center; padding: 20px;">
+            <img src="./image/muttonbir.jpg" alt="Non-Veg Thali" style="width: 200px; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">
+            <h3 style="color: #ff8a65; margin-bottom: 10px;">🍗 Non-Veg Thali Special Offer!</h3>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;"><strong>Buy any Non-Veg Thali and get a FREE juice!</strong></p>
+            <p style="color: #666; font-size: 0.9rem;">This offer will be available in the home page</p>
+          </div>
+        `;
+      }
+      
+      popup.style.display = 'flex';
+      
+      // Prevent background interaction
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeSpecialOffer() {
+      document.getElementById('special-offer-popup').style.display = 'none';
+      
+      // Restore background interaction
+      document.body.style.overflow = 'auto';
+    }
+    
+    function loadDarkModePreference() {
+      const darkMode = localStorage.getItem('darkMode') === 'true';
+      if (darkMode) {
+        document.body.classList.add('dark-mode');
+      }
+    }
+    
+    // Initialize
+    loadDarkModePreference();
+  </script>
+</body>
+</html>
+
+

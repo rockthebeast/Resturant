@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balanna's Restaurant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+  <nav class="navbar">
+    <div class="nav-left">
+    <h2>🍽️ Balanna's Restaurant</h2>
+    </div>
+    <div class="nav-center">
+      <div class="search-group">
+        <input id="search-input" type="text" placeholder="Search recipes" onkeydown="if(event.key==='Enter')searchRecipes()">
+        <button onclick="searchRecipes()" aria-label="Search">🔍</button>
+        <button class="clear-btn" onclick="clearSearch()" aria-label="Clear">Clear</button>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button onclick="window.location='welcome.html'">🏠 Home</button>
+            <button class="nav-large" onclick="filterType('veg')">🥦 Veg</button>
+            <button class="nav-large" onclick="filterType('nonveg')">🍗 Non-Veg</button>
+            <button onclick="filterType('icecream')">🍦 Ice Cream</button>
+            <button onclick="filterType('juice')">🥤 Juice</button>
+            <button onclick="filterType('chats')">🍿 Chats</button>
+      <button onclick="window.location='wishlist.html'">❤️ Wishlist</button>
+      <button onclick="toggleCart()" class="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+      <button onclick="toggleDarkMode()"><p class="toggle-mode">🌙</p></button>
+      <button class="chat-trigger" onclick="toggleChatbox()" aria-label="AI Chat" title="AI Chat">🤖 Chat</button>
+      <!-- AI Chatbox (anchored to navbar) -->
+      <div id="ai-chatbox" class="ai-chatbox" style="display:none;">
+        <div class="ai-chat-header">
+          <span>🤖 Balanna's Assistant</span>
+          <button class="ai-chat-close" onclick="toggleChatbox()" aria-label="Close">✖</button>
+        </div>
+        <div id="ai-chat-messages" class="ai-chat-messages"></div>
+        <div class="ai-chat-input">
+          <input id="ai-chat-input" type="text" placeholder="Ask for recipes, filters, ideas..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+          <button onclick="sendChatMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="category-header" class="category-header" style="display: none;">
+    <h2 id="category-title"></h2>
+    <p id="category-description"></p>
+  </div>
+
+  <div class="meal-filters">
+    <div id="meal-filter-title" style="margin-bottom:8px; font-weight:600;">🥦 Veg Filters</div>
+    <button onclick="filterMeal('All')">All</button>
+    <button onclick="filterMeal('Breakfast')">Breakfast</button>
+    <button onclick="filterMeal('Lunch')">Lunch</button>
+    <button onclick="filterMeal('Dinner')">Dinner</button>
+    <button onclick="showSpecialOfferModal()" class="special-offer-btn">🎁 Special Offer</button>
+  </div>
+
+
+  <section id="recipe-list" class="recipe-grid"></section>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="cart-modal" style="display: none;">
+    <div class="cart-content">
+      <div class="cart-header">
+        <h2>🛒 Your Cart</h2>
+        <button class="cart-close" onclick="toggleCart()">✖</button>
+      </div>
+      <div id="cart-items" class="cart-items">
+        <!-- Cart items will be populated here -->
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <div class="total-line">
+            <span>Subtotal:</span>
+            <span id="cart-subtotal">₹0</span>
+          </div>
+          <div class="total-line special-offer" id="special-offer-line" style="display: none;">
+            <span>Special Offer:</span>
+            <span id="special-offer-discount">-₹0</span>
+          </div>
+          <div class="total-line final-total">
+            <span>Total:</span>
+            <span id="cart-total">₹0</span>
+          </div>
+        </div>
+        <button class="cash-btn" onclick="generateBill()">💳 Generate Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Offer Popup -->
+  <div id="special-offer-popup" class="special-offer-popup" style="display: none;">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2>🎉 Special Offer!</h2>
+        <button class="popup-close" onclick="closeSpecialOffer()">✖</button>
+      </div>
+      <div class="popup-body">
+        <div id="offer-content">
+          <!-- Offer content will be populated here -->
+        </div>
+        <button class="offer-btn" onclick="closeSpecialOffer()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Offer Selection Modal -->
+  <div id="special-offer-modal" class="special-offer-modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🎁 Special Offer Selection</h2>
+        <button class="modal-close" onclick="closeSpecialOfferModal()">✖</button>
+      </div>
+      <div class="modal-body">
+        <div id="offer-selection-content">
+          <!-- Selection content will be populated here -->
+        </div>
+        <div class="modal-actions">
+          <button class="cancel-btn" onclick="closeSpecialOfferModal()">Cancel</button>
+          <button class="confirm-btn" onclick="confirmSpecialOffer()">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 Balanna's Restaurant</footer>
+  
+
+  <script>
+    // Recipe data
+    const recipes = {
+      veg: [
+        { id: 1, name: "Veg Biryani", type: "Dinner", img: "./image/biriyani.jpg", details: "Aromatic basmati rice with mixed vegetables and spices.", price: 180, quantity: 1 },
+        { id: 2, name: "Paneer Butter Masala", type: "Lunch", img: "./image/paneer.jpg", details: "Creamy tomato curry with soft paneer cubes.", price: 220, quantity: 1 },
+        { id: 3, name: "Vegetable Fried Rice", type: "Lunch", img: "./image/veg .jpg", details: "Quick and healthy fried rice with fresh vegetables.", price: 150, quantity: 1 },
+        { id: 4, name: "Dal Makhani", type: "Dinner", img: "./image/dal.jpg", details: "Rich and creamy black lentil curry.", price: 200, quantity: 1 },
+        { id: 6, name: "Chana Masala", type: "Lunch", img: "./image/chana.jpg", details: "Spicy chickpea curry with aromatic spices.", price: 170, quantity: 1 },
+        { id: 7, name: "Palak Paneer", type: "Dinner", img: "./image/palak.jpg", details: "Cottage cheese in creamy spinach gravy.", price: 210, quantity: 1 },
+        { id: 8, name: "Rajma", type: "Dinner", img: "./image/rajma.jpg", details: "Red kidney beans in rich tomato gravy.", price: 190, quantity: 1 },
+        { id: 10, name: "Veg Thali", type: "Dinner", img: "./image/ll.jpg", details: "Complete South Indian vegetarian meal with rice, sambar, rasam, and accompaniments.", price: 250, quantity: 1 },
+        { id: 101, name: "Poha", type: "Breakfast", img: "./image/poha.jpg", details: "Flattened rice with onions, spices, and curry leaves.", price: 80, quantity: 1 },
+        { id: 102, name: "Upma", type: "Breakfast", img: "./image/upma.jpg", details: "Semolina cooked with vegetables and spices.", price: 70, quantity: 1 },
+        { id: 103, name: "Idli Sambar", type: "Breakfast", img: "./image/idli.jpg", details: "Soft rice cakes with spicy lentil soup.", price: 90, quantity: 1 },
+        { id: 104, name: "Dosa", type: "Breakfast", img: "./image/dosa.jpg", details: "Crispy rice crepe with potato filling.", price: 100, quantity: 1 }
+      ],
+      nonveg: [
+        { id: 11, name: "Chicken Biryani", type: "Dinner", img: "./image/biri.jpg", details: "Fragrant basmati rice with tender chicken pieces.", price: 250, quantity: 1 },
+        { id: 12, name: "Butter Chicken", type: "Lunch", img: "./image/butter.jpg", details: "Rich and creamy tomato-based chicken curry.", price: 280, quantity: 1 },
+        { id: 13, name: "Fish Fry", type: "Lunch", img: "./image/fish.jpg", details: "Crispy fried fish marinated with spices and coated with semolina.", price: 320, quantity: 1 },
+        { id: 14, name: "Mutton Curry", type: "Dinner", img: "./image/mcurry.jpg", details: "Spicy mutton curry with aromatic spices.", price: 320, quantity: 1 },
+        { id: 15, name: "Fish Curry", type: "Lunch", img: "./image/fcurry.jpg", details: "Coconut-based fish curry with tangy flavors.", price: 240, quantity: 1 },
+        { id: 16, name: "Chicken Tikka", type: "Dinner", img: "./image/tikka.jpg", details: "Grilled chicken marinated in yogurt and spices.", price: 260, quantity: 1 },
+        { id: 17, name: "Egg Curry", type: "Lunch", img: "./image/egg.jpg", details: "Hard-boiled eggs in spicy onion-tomato gravy.", price: 180, quantity: 1 },
+        { id: 18, name: "Chicken Thali", type: "Dinner", img: "./image/ckt.jpg", details: "Complete South Indian non-vegetarian meal with chicken curry, rice, and accompaniments.", price: 300, quantity: 1 },
+        { id: 111, name: "Prawn Masala", type: "Lunch", img: "./image/prawn.jpg", details: "Succulent prawns cooked in a spicy onion-tomato masala.", price: 380, quantity: 1 },
+        { id: 112, name: "Chicken Sandwich", type: "Breakfast", img: "./image/chickensand.jpg", details: "Grilled chicken with lettuce and mayo in bread.", price: 150, quantity: 1 },
+        { id: 113, name: "Egg Burrito", type: "Breakfast", img: "./image/eggburrgi.jpg", details: "Scrambled eggs with beans and cheese in tortilla.", price: 130, quantity: 1 },
+        { id: 114, name: "Grilled Chicken Salad", type: "Breakfast", img: "./image/salad.jpg", details: "Light salad with grilled chicken, greens, and a tangy dressing.", price: 200, quantity: 1 }
+      ],
+      icecream: [
+        { id: 19, name: "Vanilla Ice Cream", type: "Dessert", img: "./image/v.jpg", details: "Classic vanilla ice cream with rich flavor.", price: 80, quantity: 1 },
+        { id: 20, name: "Chocolate Ice Cream", type: "Dessert", img: "./image/c.jpg", details: "Rich chocolate ice cream with cocoa flavor.", price: 90, quantity: 1 },
+        { id: 21, name: "Strawberry Ice Cream", type: "Dessert", img: "./image/s.jpg", details: "Fresh strawberry ice cream with real fruit.", price: 85, quantity: 1 },
+        { id: 22, name: "Mango Ice Cream", type: "Dessert", img: "./image/m.jpg", details: "Creamy mango ice cream with tropical flavor.", price: 95, quantity: 1 }
+      ],
+      juice: [
+        { id: 23, name: "Orange Juice", type: "Beverage", img: "./image/org.jpg", details: "Fresh orange juice with vitamin C.", price: 60, quantity: 1 },
+        { id: 24, name: "Apple Juice", type: "Beverage", img: "./image/app.jpg", details: "Pure apple juice with natural sweetness.", price: 65, quantity: 1 },
+        { id: 25, name: "Mango Juice", type: "Beverage", img: "./image/m.jpg", details: "Sweet mango juice with tropical taste.", price: 70, quantity: 1 },
+        { id: 26, name: "Pineapple Juice", type: "Beverage", img: "./image/pin.jpg", details: "Tangy pineapple juice with tropical flavor.", price: 68, quantity: 1 }
+      ],
+      chats: [
+        { id: 27, name: "Samosa", type: "Snack", img: "./image/sam.jpg", details: "Crispy fried pastry with spiced potato filling.", price: 40, quantity: 1 },
+        { id: 28, name: "Papdi Chaat", type: "Snack", img: "./image/papd.jpg", details: "Crispy papdis topped with potatoes, chutneys, and spices.", price: 70, quantity: 1 },
+        { id: 29, name: "Bhel Puri", type: "Snack", img: "./image/bhel.jpg", details: "Mumbai street food with puffed rice and chutneys.", price: 50, quantity: 1 },
+        { id: 30, name: "Pani Puri", type: "Snack", img: "./image/puri.jpg", details: "Hollow puris filled with spiced water and chutney.", price: 55, quantity: 1 }
+      ]
+    };
+
+    // Global variables
+    let category = 'veg';
+    let meal = 'All';
+    let searchText = '';
+    let showAll = true;
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // Initialize page
+    function initPage() {
+      // Get category from URL or localStorage
+      const params = new URLSearchParams(window.location.search);
+      const urlCategory = params.get("category");
+      if (urlCategory === "veg" || urlCategory === "nonveg") {
+        category = urlCategory;
+        localStorage.setItem("startCategory", urlCategory);
+      } else {
+        const startCategory = localStorage.getItem("startCategory");
+        if (startCategory === "veg" || startCategory === "nonveg") {
+          category = startCategory;
+        }
+      }
+
+      // Apply navbar class for category-specific styling
+      document.body.className = 'home-page'; // Reset classes
+      if (category === 'veg') {
+        document.body.classList.add('navbar-veg');
+      } else if (category === 'nonveg') {
+        document.body.classList.add('navbar-nonveg');
+      } else if (category === 'icecream') {
+        document.body.classList.add('navbar-icecream');
+      } else if (category === 'juice') {
+        document.body.classList.add('navbar-juice');
+      } else if (category === 'chats') {
+        document.body.classList.add('navbar-chats');
+      }
+
+      updateFilterTitle();
+      updateCartCount();
+      
+      // Hide/show meal filters based on category
+      const mealFilters = document.querySelector('.meal-filters');
+      if (mealFilters) {
+        if (category === "icecream" || category === "juice" || category === "chats") {
+          mealFilters.style.display = "none";
+        } else {
+          mealFilters.style.display = "block";
+        }
+      }
+      
+      displayRecipes();
+      loadDarkModePreference();
+      
+      // Restore chatbox state
+      try {
+        if (localStorage.getItem('chatOpen') === 'true') {
+          const box = document.getElementById('ai-chatbox');
+          if (box) box.style.display = 'flex';
+        }
+      } catch (_) {}
+    }
+
+    function displayRecipes() {
+      const container = document.getElementById("recipe-list");
+      if (!container) return;
+
+      let filteredRecipes = recipes[category] || [];
+
+      // For juice, icecream, chats - show all items without meal filtering
+      if (category === "icecream" || category === "juice" || category === "chats") {
+        // No meal filtering for these categories
+      } else {
+        // Filter by meal type for veg and nonveg
+        if (meal !== 'All') {
+          filteredRecipes = filteredRecipes.filter(recipe => recipe.type === meal);
+        }
+      }
+
+      // Filter by search text
+      if (searchText) {
+        filteredRecipes = filteredRecipes.filter(recipe => 
+          recipe.name.toLowerCase().includes(searchText.toLowerCase()) ||
+          recipe.details.toLowerCase().includes(searchText.toLowerCase())
+        );
+      }
+
+      container.innerHTML = filteredRecipes.map(recipe => {
+        const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+        const isFavorited = wishlist.some(r => r.id === recipe.id);
+        
+        const buttonText = isFavorited ? '❤️ Favorited' : '❤️ Favorite';
+        const buttonStyle = isFavorited ? 
+          'background: rgba(244, 67, 54, 0.2); color: #c62828; border: 1px solid #ef5350;' : '';
+        
+        return `
+        <div class="card" onclick="viewDetails(${recipe.id})">
+          <img src="${recipe.img}" alt="${recipe.name}">
+          <div class="card-content">
+            <h3>${recipe.name}</h3>
+            <p>${recipe.details}</p>
+            <div class="price-section">
+              <span class="price">₹${recipe.price}</span>
+            </div>
+            <div class="card-actions">
+              <button onclick="event.stopPropagation(); addToCart(${recipe.id})" class="cart-add-btn">🛒 Add to Cart</button>
+              <button onclick="event.stopPropagation(); toggleWishlist(${recipe.id})" class="favorite-btn" style="${buttonStyle}">${buttonText}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function filterType(type) {
+      category = type;
+      meal = 'All';
+      showAll = true;
+      
+      // Update navbar class for category-specific styling
+      document.body.className = 'home-page'; // Reset classes
+      if (type === 'veg') {
+        document.body.classList.add('navbar-veg');
+      } else if (type === 'nonveg') {
+        document.body.classList.add('navbar-nonveg');
+      } else if (type === 'icecream') {
+        document.body.classList.add('navbar-icecream');
+      } else if (type === 'juice') {
+        document.body.classList.add('navbar-juice');
+      } else if (type === 'chats') {
+        document.body.classList.add('navbar-chats');
+      }
+      
+      // Hide/show meal filters based on category
+      const mealFilters = document.querySelector('.meal-filters');
+      if (mealFilters) {
+        if (type === "icecream" || type === "juice" || type === "chats") {
+          mealFilters.style.display = "none";
+        } else {
+          mealFilters.style.display = "block";
+        }
+      }
+      
+      updateFilterTitle();
+      displayRecipes();
+    }
+
+    function filterMeal(mealType) {
+      meal = mealType;
+      showAll = mealType === "All";
+      updateFilterTitle();
+      displayRecipes();
+    }
+
+    function searchRecipes() {
+      const input = document.getElementById("search-input");
+      searchText = input ? input.value : "";
+      displayRecipes();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("search-input");
+      if (input) input.value = "";
+      searchText = "";
+      displayRecipes();
+    }
+
+    function updateFilterTitle() {
+      const title = document.getElementById("meal-filter-title");
+      const categoryHeader = document.getElementById("category-header");
+      const categoryTitle = document.getElementById("category-title");
+      const categoryDescription = document.getElementById("category-description");
+      
+      if (title) {
+        if (category === "veg") {
+          title.textContent = "🥦 Veg Filters";
+        } else if (category === "nonveg") {
+          title.textContent = "🍗 Non-Veg Filters";
+        } else if (category === "icecream") {
+          title.textContent = "🍦 Ice Cream";
+        } else if (category === "juice") {
+          title.textContent = "🥤 Juice";
+        } else if (category === "chats") {
+          title.textContent = "🍿 Chats";
+        }
+      }
+      
+      // Show category header for juice, ice cream, and chats
+      if (categoryHeader && categoryTitle && categoryDescription) {
+        if (category === "icecream") {
+          categoryHeader.style.display = "block";
+          categoryTitle.textContent = "🍦 Ice Cream Collection";
+          categoryDescription.textContent = "Delicious frozen treats and desserts to satisfy your sweet cravings.";
+        } else if (category === "juice") {
+          categoryHeader.style.display = "block";
+          categoryTitle.textContent = "🥤 Fresh Juice Selection";
+          categoryDescription.textContent = "Healthy and refreshing fruit juices made with fresh ingredients.";
+        } else if (category === "chats") {
+          categoryHeader.style.display = "block";
+          categoryTitle.textContent = "🍿 Street Food Delights";
+          categoryDescription.textContent = "Authentic street food and snacks perfect for any time of the day.";
+        } else {
+          categoryHeader.style.display = "none";
+        }
+      }
+    }
+
+    function viewDetails(id) {
+      localStorage.setItem("recipeId", id);
+      window.location = "details.html";
+    }
+
+    function addToCart(recipeId) {
+      const recipe = getAllRecipes().find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      const existingItem = cart.find(item => item.id === recipeId);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ ...recipe, quantity: 1 });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      displayCart();
+      
+      // Show feedback that item was added to cart
+      alert(`Added "${recipe.name}" to cart! 🛒`);
+    }
+
+    function toggleWishlist(id) {
+      let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      const inList = wishlist.some(r => r.id === id);
+      
+      if (inList) {
+        wishlist = wishlist.filter(r => r.id !== id);
+        alert("Removed from wishlist!");
+      } else {
+        const recipe = getAllRecipes().find(r => r.id === id);
+        if (recipe) {
+          wishlist.push(recipe);
+          alert("Added to wishlist!");
+        }
+      }
+      
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+      
+      // Update the button appearance
+      updateFavoriteButton(id);
+    }
+
+    function updateFavoriteButton(id) {
+      const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      const isFavorited = wishlist.some(r => r.id === id);
+      
+      // Find the button for this recipe
+      const buttons = document.querySelectorAll('.favorite-btn');
+      buttons.forEach(button => {
+        const onclickAttr = button.getAttribute('onclick');
+        if (onclickAttr && onclickAttr.includes(`toggleWishlist(${id})`)) {
+          if (isFavorited) {
+            button.innerHTML = '❤️ Favorited';
+            button.style.background = 'rgba(244, 67, 54, 0.2)'; // Light red background
+            button.style.color = '#c62828'; // Dark red heart
+            button.style.border = '1px solid #ef5350';
+          } else {
+            button.innerHTML = '❤️ Favorite';
+            button.style.background = '';
+            button.style.color = '';
+            button.style.border = '';
+          }
+        }
+      });
+    }
+
+    function getAllRecipes() {
+      return [...recipes.veg, ...recipes.nonveg, ...recipes.icecream, ...recipes.juice, ...recipes.chats];
+    }
+
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      
+      if (modal.style.display === 'none' || modal.style.display === '') {
+        modal.style.display = 'flex';
+        displayCart();
+      } else {
+        modal.style.display = 'none';
+      }
+    }
+
+    function displayCart() {
+      const cartItems = document.getElementById('cart-items');
+      const cartSubtotal = document.getElementById('cart-subtotal');
+      const cartTotal = document.getElementById('cart-total');
+      const specialOfferLine = document.getElementById('special-offer-line');
+      const specialOfferDiscount = document.getElementById('special-offer-discount');
+      
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty-cart">Your cart is empty</p>';
+        cartSubtotal.textContent = '₹0';
+        cartTotal.textContent = '₹0';
+        if (specialOfferLine) specialOfferLine.style.display = 'none';
+        return;
+      }
+      
+      // Check for special offers and group items
+      const hasVegThali = cart.some(item => item.name === 'Veg Thali');
+      const hasNonVegThali = cart.some(item => item.name === 'Chicken Thali');
+      const hasIceCream = cart.some(item => recipes.icecream.some(ic => ic.id === item.id));
+      const hasJuice = cart.some(item => recipes.juice.some(j => j.id === item.id));
+      
+      let displayItems = [];
+      let processedIds = new Set();
+      
+      // Handle special offer combinations
+      if (hasVegThali && hasIceCream) {
+        const vegThali = cart.find(item => item.name === 'Veg Thali');
+        const iceCream = cart.find(item => recipes.icecream.some(ic => ic.id === item.id));
+        
+        if (vegThali && iceCream) {
+          displayItems.push({
+            id: `special-veg-${vegThali.id}-${iceCream.id}`,
+            name: `${vegThali.name} + ${iceCream.name}`,
+            img: vegThali.img,
+            price: vegThali.price,
+            quantity: Math.min(vegThali.quantity, iceCream.quantity),
+            isSpecialOffer: true,
+            thaliId: vegThali.id,
+            freeItemId: iceCream.id
+          });
+          processedIds.add(vegThali.id);
+          processedIds.add(iceCream.id);
+        }
+      }
+      
+      if (hasNonVegThali && hasJuice) {
+        const nonVegThali = cart.find(item => item.name === 'Chicken Thali');
+        const juice = cart.find(item => recipes.juice.some(j => j.id === item.id));
+        
+        if (nonVegThali && juice) {
+          displayItems.push({
+            id: `special-nonveg-${nonVegThali.id}-${juice.id}`,
+            name: `${nonVegThali.name} + ${juice.name}`,
+            img: nonVegThali.img,
+            price: nonVegThali.price,
+            quantity: Math.min(nonVegThali.quantity, juice.quantity),
+            isSpecialOffer: true,
+            thaliId: nonVegThali.id,
+            freeItemId: juice.id
+          });
+          processedIds.add(nonVegThali.id);
+          processedIds.add(juice.id);
+        }
+      }
+      
+      // Add remaining items that aren't part of special offers
+      displayItems = displayItems.concat(cart.filter(item => !processedIds.has(item.id)));
+      
+      cartItems.innerHTML = displayItems.map(item => {
+        if (item.isSpecialOffer) {
+          return `
+            <div class="cart-item special-offer-item">
+              <img src="${item.img}" alt="${item.name}">
+              <div class="item-details">
+                <h4>${item.name}</h4>
+                <p>Special Offer Package</p>
+                <div class="item-controls">
+                  <button onclick="updateSpecialOfferQuantity('${item.id}', -1)">-</button>
+                  <span class="quantity-display">${item.quantity}</span>
+                  <button onclick="updateSpecialOfferQuantity('${item.id}', 1)">+</button>
+                  <button onclick="removeSpecialOffer('${item.id}')" class="remove-btn">Remove</button>
+                </div>
+              </div>
+              <div class="item-total">
+                <div class="item-price">₹${item.price * item.quantity}</div>
+                <div class="item-unit">₹${item.price} × ${item.quantity}</div>
+                <div class="special-offer-badge">🎁 Special Offer</div>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="cart-item">
+              <img src="${item.img}" alt="${item.name}">
+              <div class="item-details">
+                <h4>${item.name}</h4>
+                <p>₹${item.price} each</p>
+                <div class="item-controls">
+                  <button onclick="updateCartItemQuantity(${item.id}, -1)">-</button>
+                  <span class="quantity-display">${item.quantity}</span>
+                  <button onclick="updateCartItemQuantity(${item.id}, 1)">+</button>
+                  <button onclick="removeFromCart(${item.id})" class="remove-btn">Remove</button>
+                </div>
+              </div>
+              <div class="item-total">
+                <div class="item-price">₹${item.price * item.quantity}</div>
+                <div class="item-unit">₹${item.price} × ${item.quantity}</div>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+      
+      // Calculate totals
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      let discount = 0;
+      
+      // Check for special offers - only apply discount when both thali and free item are present
+      if (hasVegThali && hasIceCream) {
+        const vegThali = cart.find(item => item.name === 'Veg Thali');
+        const iceCream = cart.find(item => recipes.icecream.some(ic => ic.id === item.id));
+        
+        if (vegThali && iceCream) {
+          // Calculate discount based on the actual price of the free ice cream
+          discount = iceCream.price * Math.min(vegThali.quantity, iceCream.quantity);
+        }
+        
+        if (specialOfferLine) {
+          specialOfferLine.style.display = 'flex';
+          specialOfferDiscount.textContent = `-₹${discount}`;
+        }
+      } else if (hasNonVegThali && hasJuice) {
+        const nonVegThali = cart.find(item => item.name === 'Chicken Thali');
+        const juice = cart.find(item => recipes.juice.some(j => j.id === item.id));
+        
+        if (nonVegThali && juice) {
+          // Calculate discount based on the actual price of the free juice
+          discount = juice.price * Math.min(nonVegThali.quantity, juice.quantity);
+        }
+        
+        if (specialOfferLine) {
+          specialOfferLine.style.display = 'flex';
+          specialOfferDiscount.textContent = `-₹${discount}`;
+        }
+      } else {
+        if (specialOfferLine) specialOfferLine.style.display = 'none';
+      }
+      
+      const total = subtotal - discount;
+      cartSubtotal.textContent = `₹${subtotal}`;
+      cartTotal.textContent = `₹${total}`;
+    }
+
+    function updateCartItemQuantity(recipeId, change) {
+      const item = cart.find(item => item.id === recipeId);
+      if (!item) return;
+
+      item.quantity += change;
+      if (item.quantity <= 0) {
+        cart = cart.filter(item => item.id !== recipeId);
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+      displayCart();
+      updateCartCount();
+    }
+
+    function removeFromCart(recipeId) {
+      cart = cart.filter(item => item.id !== recipeId);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      displayCart();
+      updateCartCount();
+    }
+
+    // Special Offer Cart Functions
+    function updateSpecialOfferQuantity(specialOfferId, change) {
+      const parts = specialOfferId.split('-');
+      const thaliId = parseInt(parts[2]);
+      const freeItemId = parseInt(parts[3]);
+      
+      // Find the items in cart
+      const thaliIndex = cart.findIndex(item => item.id === thaliId);
+      const freeItemIndex = cart.findIndex(item => item.id === freeItemId);
+      
+      if (thaliIndex !== -1 && freeItemIndex !== -1) {
+        const newQuantity = cart[thaliIndex].quantity + change;
+        
+        if (newQuantity > 0) {
+          cart[thaliIndex].quantity = newQuantity;
+          cart[freeItemIndex].quantity = newQuantity;
+        } else {
+          // Remove both items if quantity becomes 0
+          cart.splice(thaliIndex, 1);
+          if (freeItemIndex > thaliIndex) {
+            cart.splice(freeItemIndex - 1, 1);
+          } else {
+            cart.splice(freeItemIndex, 1);
+          }
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        displayCart();
+        updateCartCount();
+      }
+    }
+
+    function removeSpecialOffer(specialOfferId) {
+      const parts = specialOfferId.split('-');
+      const thaliId = parseInt(parts[2]);
+      const freeItemId = parseInt(parts[3]);
+      
+      // Remove both items from cart
+      cart = cart.filter(item => item.id !== thaliId && item.id !== freeItemId);
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      displayCart();
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cart-count').textContent = count;
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      const isDark = body.classList.contains('dark-mode');
+      
+      if (isDark) {
+        body.classList.remove('dark-mode');
+        localStorage.setItem('darkMode', 'false');
+      } else {
+        body.classList.add('dark-mode');
+        localStorage.setItem('darkMode', 'true');
+      }
+    }
+
+    function loadDarkModePreference() {
+      const darkMode = localStorage.getItem('darkMode') === 'true';
+      if (darkMode) {
+        document.body.classList.add('dark-mode');
+      }
+    }
+
+    // AI Chatbox Functions
+    function toggleChatbox() {
+      const box = document.getElementById('ai-chatbox');
+      if (!box) return;
+      
+      if (box.style.display === 'none') {
+        box.style.display = 'flex';
+        localStorage.setItem('chatOpen', 'true');
+        
+        // Show welcome message if chat is empty
+        const msgs = document.getElementById('ai-chat-messages');
+        if (msgs && msgs.children.length === 0) {
+          msgs.innerHTML = `<div class="ai-msg bot" style="background: #f5f5f5; color: #333; padding: 10px; margin: 5px 0; border-radius: 10px; text-align: left; max-width: 80%;">Hello! Welcome to Balanna's Restaurant! 👋<br><br>I'm here to help you discover amazing recipes and cooking ideas. To get started, I'd like to know your preference:<br><br>Do you prefer <strong>Vegetarian</strong> 🥦 or <strong>Non-Vegetarian</strong> 🍗 recipes?<br><br>Just type 'veg' or 'non-veg' and I'll show you some delicious options!</div>`;
+        }
+      } else {
+        box.style.display = 'none';
+        localStorage.setItem('chatOpen', 'false');
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('ai-chat-input');
+      const msgs = document.getElementById('ai-chat-messages');
+      if (!input || !msgs) return;
+      
+      const text = input.value.trim();
+      if (!text) return;
+      
+      // Add user message
+      msgs.innerHTML += `<div class="ai-msg user" style="background: #e3f2fd; color: #1976d2; padding: 10px; margin: 5px 0; border-radius: 10px; text-align: right; max-width: 80%; margin-left: auto;">${escapeHtml(text)}</div>`;
+      input.value = '';
+      msgs.scrollTop = msgs.scrollHeight;
+      
+      // Generate AI reply
+      setTimeout(() => {
+        const reply = generateAiReply(text);
+        msgs.innerHTML += `<div class="ai-msg bot" style="background: #f5f5f5; color: #333; padding: 10px; margin: 5px 0; border-radius: 10px; text-align: left; max-width: 80%;">${reply}</div>`;
+        msgs.scrollTop = msgs.scrollHeight;
+      }, 1000);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function generateAiReply(text) {
+      const q = text.toLowerCase();
+      
+      // Conversational responses
+      if (q.includes('hello') || q.includes('hi') || q.includes('hey')) {
+        return "Hello! Welcome to Balanna's Restaurant! 👋<br><br>I'm here to help you discover amazing recipes and cooking ideas. To get started, I'd like to know your preference:<br><br>Do you prefer <strong>Vegetarian</strong> 🥦 or <strong>Non-Vegetarian</strong> 🍗 recipes?<br><br>Just type 'veg' or 'non-veg' and I'll show you some delicious options!";
+      }
+      
+      if (q.includes('veg') || q.includes('vegetarian')) {
+        return "Great choice! 🥦 Vegetarian recipes are healthy and delicious!<br><br>Here are some amazing vegetarian options for you:<br><br>" + buildChatCards(recipes.veg.slice(0, 3), "🥦 Vegetarian Specials");
+      }
+      
+      if (q.includes('non-veg') || q.includes('nonveg') || q.includes('chicken') || q.includes('meat')) {
+        return "Excellent! 🍗 Non-vegetarian recipes are full of flavor!<br><br>Here are some delicious non-vegetarian options for you:<br><br>" + buildChatCards(recipes.nonveg.slice(0, 3), "🍗 Non-Vegetarian Specials");
+      }
+      
+      if (q.includes('help') || q.includes('what can you do')) {
+        return "I can help you with:<br>• Finding recipes by category (veg/non-veg)<br>• Suggesting meal ideas<br>• Cooking tips and techniques<br>• Ingredient substitutions<br>• Special offers and deals<br><br>Just tell me if you prefer veg or non-veg, and I'll show you some amazing options!";
+      }
+      
+      if (q.includes('recipe') || q.includes('cook') || q.includes('meal')) {
+        return "Perfect! I'd love to help you with recipes. First, let me know your preference:<br><br>Do you prefer <strong>Vegetarian</strong> 🥦 or <strong>Non-Vegetarian</strong> 🍗 recipes?<br><br>Just type 'veg' or 'non-veg' and I'll show you some delicious options!";
+      }
+      
+      if (q.includes('ice cream') || q.includes('dessert')) {
+        return "Sweet treats! Here are some delightful options:<br><br>" + buildChatCards(recipes.icecream.slice(0, 3), "🍦 Ice Cream Selection");
+      }
+      
+      if (q.includes('juice') || q.includes('drink') || q.includes('beverage')) {
+        return "Refreshing drinks! Here are some healthy options:<br><br>" + buildChatCards(recipes.juice.slice(0, 3), "🥤 Juice Selection");
+      }
+      
+      if (q.includes('snack') || q.includes('chat') || q.includes('street food')) {
+        return "Perfect for snacking! Here are some tasty options:<br><br>" + buildChatCards(recipes.chats.slice(0, 3), "🍿 Street Food Delights");
+      }
+      
+      if (q.includes('special') || q.includes('offer') || q.includes('deal')) {
+        return "🎉 <strong>Special Offers Available!</strong><br><br>• <strong>Veg Thali</strong> + FREE Ice Cream<br>• <strong>Non-Veg Thali</strong> + FREE Juice<br><br>Click the 'Special Offer' button to see more details!";
+      }
+      
+      // Default response
+      return "That's interesting! I'm here to help with all your cooking needs. To get started, please tell me:<br><br>Do you prefer <strong>Vegetarian</strong> 🥦 or <strong>Non-Vegetarian</strong> 🍗 recipes?<br><br>Just type 'veg' or 'non-veg' and I'll show you some amazing options!";
+    }
+
+    function buildChatCards(list, heading) {
+      const items = list.map(r => {
+        // Determine button color based on recipe category
+        let buttonColor = '#4caf50'; // Default green for veg
+        let hoverColor = '#45a049';
+        
+        // Check if recipe is non-veg
+        if (recipes.nonveg.some(nv => nv.id === r.id)) {
+          buttonColor = '#ff8c42'; // Light orange for non-veg
+          hoverColor = '#ff7b2b';
+        }
+        // Check if recipe is juice, ice cream, or chats
+        else if (recipes.juice.some(j => j.id === r.id) || 
+                 recipes.icecream.some(ic => ic.id === r.id) || 
+                 recipes.chats.some(c => c.id === r.id)) {
+          buttonColor = '#3498db'; // Blue for juice, ice cream, chats
+          hoverColor = '#2980b9';
+        }
+        
+        return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+          <img src="${r.img}" alt="${r.name}" onclick="localStorage.setItem('returnTo','chat'); viewDetails(${r.id})" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e0e0e0;cursor:pointer;" />
+          <div style="flex:1;">
+            <div onclick="localStorage.setItem('returnTo','chat'); viewDetails(${r.id})" style="font-weight:700;cursor:pointer;">${r.name}</div>
+            ${r.type ? `<div style="font-size:0.9rem;color:#555;">${r.type}</div>` : ''}
+            <div style="font-size:0.9rem;color:#e74c3c;font-weight:600;">₹${r.price}</div>
+          </div>
+          <button onclick="addToCart(${r.id})" style="background:${buttonColor};border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;transition:background 0.3s;" onmouseover="this.style.background='${hoverColor}'" onmouseout="this.style.background='${buttonColor}'">🛒</button>
+        </div>`;
+      }).join('');
+      const title = heading ? `<div style="font-weight:700;margin-bottom:6px;">${heading}</div>` : '';
+      return `${title}${items}`;
+    }
+
+    // Special Offer Functions
+    let selectedOfferItem = null;
+
+    function showSpecialOfferModal() {
+      const modal = document.getElementById('special-offer-modal');
+      const content = document.getElementById('offer-selection-content');
+      
+      if (!modal || !content) return;
+      
+      // Determine current category
+      const currentCategory = category;
+      
+      if (currentCategory === 'veg') {
+        // Show ice cream options for veg thali offer
+        const vegThali = recipes.veg.find(item => item.name === 'Veg Thali');
+        const iceCreamItems = recipes.icecream.slice(0, 4); // Show first 4 ice creams
+        content.innerHTML = `
+          <div style="margin-bottom: 20px;">
+            <h3 style="color: #ff6b6b; margin-bottom: 10px;">🎉 Veg Thali Special Offer!</h3>
+            <p style="color: #666; margin-bottom: 15px;">Buy any Veg Thali and get a FREE ice cream of your choice!</p>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+              <img src="${vegThali.img}" alt="${vegThali.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+              <div>
+                <h4 style="color: #333; margin: 0 0 5px 0;">${vegThali.name}</h4>
+                <p style="color: #666; margin: 0 0 5px 0;">${vegThali.type}</p>
+                <div style="font-weight: bold; color: #4caf50; font-size: 1.1rem;">₹${vegThali.price}</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom: 15px;">
+            <h4 style="color: #333; margin-bottom: 10px;">Choose your FREE ice cream:</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+              <button onclick="selectIceCreamFilter('All')" class="ice-cream-filter-btn" data-filter="All">All Ice Creams</button>
+            </div>
+          </div>
+          <div id="ice-cream-selection" style="max-height: 200px; overflow-y: auto;">
+            <!-- Ice cream items will be populated here based on filter -->
+          </div>
+        `;
+        // Initialize with all ice creams
+        updateIceCreamSelection('All');
+      } else if (currentCategory === 'nonveg') {
+        // Show juice options for non-veg thali offer
+        const chickenThali = recipes.nonveg.find(item => item.name === 'Chicken Thali');
+        const juiceItems = recipes.juice.slice(0, 4); // Show first 4 juices
+        content.innerHTML = `
+          <div style="margin-bottom: 20px;">
+            <h3 style="color: #ff6b6b; margin-bottom: 10px;">🎉 Non-Veg Thali Special Offer!</h3>
+            <p style="color: #666; margin-bottom: 15px;">Buy any Non-Veg Thali and get a FREE juice of your choice!</p>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255, 140, 66, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+              <img src="${chickenThali.img}" alt="${chickenThali.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+              <div>
+                <h4 style="color: #333; margin: 0 0 5px 0;">${chickenThali.name}</h4>
+                <p style="color: #666; margin: 0 0 5px 0;">${chickenThali.type}</p>
+                <div style="font-weight: bold; color: #ff8c42; font-size: 1.1rem;">₹${chickenThali.price}</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom: 15px;">
+            <h4 style="color: #333; margin-bottom: 10px;">Choose your FREE juice:</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+              <button onclick="selectJuiceFilter('All')" class="juice-filter-btn" data-filter="All">All Juices</button>
+            </div>
+          </div>
+          <div id="juice-selection" style="max-height: 200px; overflow-y: auto;">
+            <!-- Juice items will be populated here based on filter -->
+          </div>
+        `;
+        // Initialize with all juices
+        updateJuiceSelection('All');
+      } else {
+        // Show general offer for other categories
+        content.innerHTML = `
+          <div style="text-align: center; padding: 20px;">
+            <h3 style="color: #ff6b6b; margin-bottom: 10px;">🎁 Special Offers Available!</h3>
+            <p style="color: #666; margin-bottom: 20px;">Special offers are available for Veg and Non-Veg categories.</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+              <button onclick="filterType('veg'); closeSpecialOfferModal();" style="background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">🥦 Go to Veg</button>
+              <button onclick="filterType('nonveg'); closeSpecialOfferModal();" style="background: #ff6b6b; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">🍗 Go to Non-Veg</button>
+            </div>
+          </div>
+        `;
+      }
+      
+      modal.style.display = 'flex';
+    }
+
+    function selectOfferItem(itemId) {
+      // Remove previous selection
+      document.querySelectorAll('.offer-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      
+      // Add selection to clicked item
+      const clickedItem = document.querySelector(`[data-id="${itemId}"]`);
+      if (clickedItem) {
+        clickedItem.classList.add('selected');
+        selectedOfferItem = itemId;
+      }
+    }
+
+    function closeSpecialOfferModal() {
+      document.getElementById('special-offer-modal').style.display = 'none';
+      selectedOfferItem = null;
+    }
+
+    function confirmSpecialOffer() {
+      if (!selectedOfferItem) {
+        alert('Please select an item for your special offer!');
+        return;
+      }
+      
+      // Determine current category to add the appropriate thali
+      const currentCategory = category;
+      let thaliId = null;
+      let thaliName = '';
+      
+      if (currentCategory === 'veg') {
+        // Find Veg Thali ID
+        const vegThali = recipes.veg.find(item => item.name === 'Veg Thali');
+        if (vegThali) {
+          thaliId = vegThali.id;
+          thaliName = vegThali.name;
+        }
+      } else if (currentCategory === 'nonveg') {
+        // Find Chicken Thali ID
+        const chickenThali = recipes.nonveg.find(item => item.name === 'Chicken Thali');
+        if (chickenThali) {
+          thaliId = chickenThali.id;
+          thaliName = chickenThali.name;
+        }
+      }
+      
+      // Add the thali to cart first
+      if (thaliId) {
+        addToCart(thaliId);
+      }
+      
+      // Add the selected free item to cart
+      addToCart(selectedOfferItem);
+      
+      // Show success message
+      alert(`🎉 Special offer added to cart!\n\n✅ ${thaliName} - ₹${recipes[currentCategory].find(item => item.id === thaliId)?.price || 0}\n✅ Free item added!\n\nYour special offer discount will be applied automatically!`);
+      
+      // Close modal
+      closeSpecialOfferModal();
+    }
+
+    // Ice Cream Filter Functions
+    function selectIceCreamFilter(filter) {
+      // Update button states
+      document.querySelectorAll('.ice-cream-filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+      
+      // Update selection
+      updateIceCreamSelection(filter);
+    }
+
+    function updateIceCreamSelection(filter) {
+      const container = document.getElementById('ice-cream-selection');
+      let filteredItems = recipes.icecream;
+      
+      if (filter !== 'All') {
+        filteredItems = recipes.icecream.filter(item => 
+          item.name.toLowerCase().includes(filter.toLowerCase())
+        );
+      }
+      
+      container.innerHTML = filteredItems.map(item => `
+        <div class="offer-item" onclick="selectOfferItem(${item.id})" data-id="${item.id}">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="offer-item-info">
+            <h4>${item.name}</h4>
+            <p>${item.type}</p>
+          </div>
+          <div style="text-align: right;">
+            <div class="offer-item-price">₹${item.price}</div>
+            <div class="offer-item-free">FREE!</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Juice Filter Functions
+    function selectJuiceFilter(filter) {
+      // Update button states
+      document.querySelectorAll('.juice-filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+      
+      // Update selection
+      updateJuiceSelection(filter);
+    }
+
+    function updateJuiceSelection(filter) {
+      const container = document.getElementById('juice-selection');
+      let filteredItems = recipes.juice;
+      
+      if (filter !== 'All') {
+        filteredItems = recipes.juice.filter(item => 
+          item.name.toLowerCase().includes(filter.toLowerCase())
+        );
+      }
+      
+      container.innerHTML = filteredItems.map(item => `
+        <div class="offer-item" onclick="selectOfferItem(${item.id})" data-id="${item.id}">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="offer-item-info">
+            <h4>${item.name}</h4>
+            <p>${item.type}</p>
+          </div>
+          <div style="text-align: right;">
+            <div class="offer-item-price">₹${item.price}</div>
+            <div class="offer-item-free">FREE!</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generateBill() {
+      if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+
+      // Get current date and time
+      const now = new Date();
+      const date = now.toLocaleDateString('en-IN');
+      const time = now.toLocaleTimeString('en-IN');
+
+      // Calculate totals
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      // Check for special offers
+      const hasVegThali = cart.some(item => item.name === 'Veg Thali');
+      const hasNonVegThali = cart.some(item => item.name === 'Chicken Thali');
+      const hasIceCream = cart.some(item => recipes.icecream.some(ic => ic.id === item.id));
+      const hasJuice = cart.some(item => recipes.juice.some(j => j.id === item.id));
+      
+      let discount = 0;
+      let specialOfferText = '';
+      
+      if (hasVegThali && hasIceCream) {
+        const vegThali = cart.find(item => item.name === 'Veg Thali');
+        const iceCream = cart.find(item => recipes.icecream.some(ic => ic.id === item.id));
+        if (vegThali && iceCream) {
+          discount = iceCream.price * Math.min(vegThali.quantity, iceCream.quantity);
+          specialOfferText = 'Veg Thali + Free Ice Cream';
+        }
+      } else if (hasNonVegThali && hasJuice) {
+        const nonVegThali = cart.find(item => item.name === 'Chicken Thali');
+        const juice = cart.find(item => recipes.juice.some(j => j.id === item.id));
+        if (nonVegThali && juice) {
+          discount = juice.price * Math.min(nonVegThali.quantity, juice.quantity);
+          specialOfferText = 'Non-Veg Thali + Free Juice';
+        }
+      }
+
+      const total = subtotal - discount;
+
+      // Create bill HTML
+      const billHTML = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Bill - Balanna's Restaurant</title>
+          <style>
+            body {
+              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+              margin: 0;
+              padding: 20px;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              min-height: 100vh;
+            }
+            .bill-container {
+              max-width: 600px;
+              margin: 0 auto;
+              background: white;
+              border-radius: 20px;
+              box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+              overflow: hidden;
+            }
+            .bill-header {
+              background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+              color: white;
+              padding: 30px;
+              text-align: center;
+            }
+            .bill-header h1 {
+              margin: 0;
+              font-size: 2.5rem;
+              font-weight: 700;
+              text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            }
+            .bill-header p {
+              margin: 10px 0 0 0;
+              font-size: 1.1rem;
+              opacity: 0.9;
+            }
+            .bill-info {
+              padding: 20px 30px;
+              background: #f8f9fa;
+              border-bottom: 1px solid #e9ecef;
+            }
+            .bill-info-row {
+              display: flex;
+              justify-content: space-between;
+              margin: 8px 0;
+              font-size: 1rem;
+            }
+            .bill-info-label {
+              font-weight: 600;
+              color: #495057;
+            }
+            .bill-info-value {
+              color: #6c757d;
+            }
+            .bill-items {
+              padding: 30px;
+            }
+            .bill-items h2 {
+              margin: 0 0 20px 0;
+              color: #2c3e50;
+              font-size: 1.5rem;
+              border-bottom: 2px solid #e9ecef;
+              padding-bottom: 10px;
+            }
+            .bill-item {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              padding: 15px 0;
+              border-bottom: 1px solid #f1f3f4;
+            }
+            .bill-item:last-child {
+              border-bottom: none;
+            }
+            .item-details {
+              flex: 1;
+            }
+            .item-name {
+              font-weight: 600;
+              color: #2c3e50;
+              font-size: 1.1rem;
+              margin-bottom: 5px;
+            }
+            .item-quantity {
+              color: #6c757d;
+              font-size: 0.9rem;
+            }
+            .item-price {
+              font-weight: 600;
+              color: #28a745;
+              font-size: 1.1rem;
+            }
+            .bill-totals {
+              padding: 20px 30px;
+              background: #f8f9fa;
+              border-top: 2px solid #e9ecef;
+            }
+            .total-row {
+              display: flex;
+              justify-content: space-between;
+              margin: 10px 0;
+              font-size: 1.1rem;
+            }
+            .total-label {
+              font-weight: 600;
+              color: #495057;
+            }
+            .subtotal-value {
+              color: #6c757d;
+            }
+            .discount-value {
+              color: #dc3545;
+            }
+            .final-total {
+              border-top: 2px solid #28a745;
+              padding-top: 15px;
+              margin-top: 15px;
+              font-size: 1.3rem;
+              font-weight: 700;
+            }
+            .final-total-label {
+              color: #2c3e50;
+            }
+            .final-total-value {
+              color: #28a745;
+            }
+            .special-offer-note {
+              background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+              color: white;
+              padding: 15px;
+              margin: 20px 30px;
+              border-radius: 10px;
+              text-align: center;
+              font-weight: 600;
+            }
+            .bill-footer {
+              padding: 20px 30px;
+              text-align: center;
+              background: #2c3e50;
+              color: white;
+            }
+            .bill-footer p {
+              margin: 5px 0;
+              opacity: 0.8;
+            }
+            .thank-you {
+              font-size: 1.2rem;
+              font-weight: 600;
+              margin-bottom: 10px;
+            }
+            @media print {
+              body { background: white; }
+              .bill-container { box-shadow: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="bill-container">
+            <div class="bill-header">
+              <h1>🍽️ Balanna's Restaurant</h1>
+              <p>Delicious Food, Delivered with Love</p>
+            </div>
+            
+            <div class="bill-info">
+              <div class="bill-info-row">
+                <span class="bill-info-label">Bill No:</span>
+                <span class="bill-info-value">#${Date.now().toString().slice(-6)}</span>
+              </div>
+              <div class="bill-info-row">
+                <span class="bill-info-label">Date:</span>
+                <span class="bill-info-value">${date}</span>
+              </div>
+              <div class="bill-info-row">
+                <span class="bill-info-label">Time:</span>
+                <span class="bill-info-value">${time}</span>
+              </div>
+              <div class="bill-info-row">
+                <span class="bill-info-label">Items:</span>
+                <span class="bill-info-value">${cart.length} items</span>
+              </div>
+            </div>
+
+            <div class="bill-items">
+              <h2>Order Details</h2>
+              ${cart.map(item => `
+                <div class="bill-item">
+                  <div class="item-details">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-quantity">Qty: ${item.quantity} × ₹${item.price}</div>
+                  </div>
+                  <div class="item-price">₹${item.price * item.quantity}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${specialOfferText ? `
+              <div class="special-offer-note">
+                🎉 Special Offer Applied: ${specialOfferText}
+              </div>
+            ` : ''}
+
+            <div class="bill-totals">
+              <div class="total-row">
+                <span class="total-label">Subtotal:</span>
+                <span class="subtotal-value">₹${subtotal}</span>
+              </div>
+              ${discount > 0 ? `
+                <div class="total-row">
+                  <span class="total-label">Discount:</span>
+                  <span class="discount-value">-₹${discount}</span>
+                </div>
+              ` : ''}
+              <div class="total-row final-total">
+                <span class="final-total-label">Total Amount:</span>
+                <span class="final-total-value">₹${total}</span>
+              </div>
+            </div>
+
+            <div class="bill-footer">
+              <div class="thank-you">Thank You for Your Order! 🙏</div>
+              <p>Visit us again for more delicious meals</p>
+              <p>© 2025 Balanna's Restaurant. All rights reserved.</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `;
+
+      // Create and download the bill
+      const blob = new Blob([billHTML], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Balanna_Restaurant_Bill_${Date.now()}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      alert('Bill generated and downloaded successfully! 📄');
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

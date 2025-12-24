@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="wishlist-page">
+  <nav class="navbar">
+    <div class="nav-center">
+      <h2>❤️ My Wishlist</h2>
+    </div>
+    <div class="nav-second-line">
+      <div class="nav-center">
+        <div class="wishlist-filter-group">
+          <select id="wishlist-filter" aria-label="Filter wishlist" class="wishlist-filter-select">
+            <option value="all">All Categories</option>
+            <option value="veg">🥦 Veg</option>
+            <option value="nonveg">🍗 Non-Veg</option>
+            <option value="icecream">🍦 Ice Cream</option>
+            <option value="juice">🥤 Juice</option>
+            <option value="chats">🍿 Chats</option>
+          </select>
+          <button onclick="applyWishlistFilter()" class="wishlist-filter-btn">
+            <span>🔍</span> Filter
+          </button>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button onclick="toggleDarkMode()"><p class="toggle-mode">🌙</p></button>
+        <button onclick="window.location='home.html'">🏠 Home</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wishlist-content">
+    <h2 class="title" style="margin-top:10px;">
+      <div class="wishlist-indicator veg-indicator"></div>
+      Veg
+    </h2>
+    <section id="wishlist-veg" class="recipe-grid"></section>
+    <h2 class="title" style="margin-top:20px;">
+      <div class="wishlist-indicator nonveg-indicator"></div>
+      Non-Veg
+    </h2>
+    <section id="wishlist-nonveg" class="recipe-grid"></section>
+    <h2 class="title" style="margin-top:20px;">
+      <div class="wishlist-indicator icecream-indicator"></div>
+      Ice Cream
+    </h2>
+    <section id="wishlist-icecream" class="recipe-grid"></section>
+    <h2 class="title" style="margin-top:20px;">
+      <div class="wishlist-indicator juice-indicator"></div>
+      Juice
+    </h2>
+    <section id="wishlist-juice" class="recipe-grid"></section>
+    <h2 class="title" style="margin-top:20px;">
+      <div class="wishlist-indicator chats-indicator"></div>
+      Chats
+    </h2>
+    <section id="wishlist-chats" class="recipe-grid"></section>
+  </div>
+  <script>
+    // Recipe data (same as in home.html)
+    const recipes = {
+      veg: [
+        { id: 1, name: "Veg Biryani", type: "Dinner", img: "./image/biriyani.jpg", details: "Aromatic basmati rice with mixed vegetables and spices.", price: 180, quantity: 1, ingredients: ["Basmati Rice", "Mixed Vegetables", "Onions", "Tomatoes", "Ginger-Garlic Paste", "Spices", "Ghee"], cookingTime: "45 minutes", instructions: ["Wash and soak rice for 30 minutes", "Sauté vegetables with spices", "Layer rice and vegetables", "Cook on dum for 20 minutes"] },
+        { id: 2, name: "Paneer Butter Masala", type: "Lunch", img: "./image/paneer.jpg", details: "Creamy tomato curry with soft paneer cubes.", price: 220, quantity: 1, ingredients: ["Paneer", "Tomatoes", "Onions", "Cashews", "Cream", "Butter", "Spices"], cookingTime: "30 minutes", instructions: ["Prepare tomato-onion gravy", "Add cashew paste", "Cook paneer in gravy", "Finish with cream and butter"] },
+        { id: 3, name: "Vegetable Fried Rice", type: "Lunch", img: "./image/veg .jpg", details: "Quick and healthy fried rice with fresh vegetables.", price: 150, quantity: 1, ingredients: ["Basmati Rice", "Mixed Vegetables", "Spring Onions", "Soy Sauce", "Garlic", "Oil"], cookingTime: "20 minutes", instructions: ["Cook rice and cool", "Stir-fry vegetables", "Add rice and sauces", "Toss everything together"] },
+        { id: 4, name: "Dal Makhani", type: "Dinner", img: "./image/dal.jpg", details: "Rich and creamy black lentil curry.", price: 200, quantity: 1, ingredients: ["Black Lentils", "Kidney Beans", "Tomatoes", "Onions", "Cream", "Butter", "Spices"], cookingTime: "60 minutes", instructions: ["Soak lentils overnight", "Cook with tomatoes", "Add cream and butter", "Simmer until creamy"] },
+        { id: 5, name: "Aloo Gobi", type: "Lunch", img: "./image/allo.jpg", details: "Spiced potato and cauliflower curry.", price: 160, quantity: 1, ingredients: ["Potatoes", "Cauliflower", "Onions", "Tomatoes", "Ginger", "Garlic", "Spices"], cookingTime: "25 minutes", instructions: ["Cut vegetables", "Sauté onions", "Add spices", "Cook vegetables until tender"] },
+        { id: 6, name: "Chana Masala", type: "Lunch", img: "./image/chana.jpg", details: "Spicy chickpea curry with aromatic spices.", price: 170, quantity: 1, ingredients: ["Chickpeas", "Onions", "Tomatoes", "Ginger", "Garlic", "Spices", "Coriander"], cookingTime: "35 minutes", instructions: ["Boil chickpeas", "Prepare masala", "Cook with spices", "Garnish with coriander"] },
+        { id: 7, name: "Palak Paneer", type: "Dinner", img: "./image/palak.jpg", details: "Cottage cheese in creamy spinach gravy.", price: 210, quantity: 1, ingredients: ["Paneer", "Spinach", "Onions", "Tomatoes", "Cream", "Spices", "Garlic"], cookingTime: "30 minutes", instructions: ["Blanch spinach", "Make puree", "Cook with spices", "Add paneer and cream"] },
+        { id: 8, name: "Rajma", type: "Dinner", img: "./image/rajma.jpg", details: "Red kidney beans in rich tomato gravy.", price: 190, quantity: 1, ingredients: ["Kidney Beans", "Onions", "Tomatoes", "Ginger", "Garlic", "Spices", "Oil"], cookingTime: "45 minutes", instructions: ["Soak beans overnight", "Cook until tender", "Prepare gravy", "Simmer together"] },
+        { id: 9, name: "Mixed Vegetable Curry", type: "Lunch", img: "./image/mix.jpg", details: "Assorted vegetables in spiced curry.", price: 180, quantity: 1, ingredients: ["Mixed Vegetables", "Onions", "Tomatoes", "Coconut Milk", "Spices", "Curry Leaves"], cookingTime: "25 minutes", instructions: ["Cut vegetables", "Sauté onions", "Add vegetables", "Cook with coconut milk"] },
+        { id: 10, name: "Veg Thali", type: "Dinner", img: "./image/ll.jpg", details: "Complete South Indian vegetarian meal with rice, sambar, rasam, and accompaniments.", price: 250, quantity: 1, ingredients: ["Rice", "Sambar", "Rasam", "Vegetables", "Pickles", "Papad", "Curd"], cookingTime: "40 minutes", instructions: ["Prepare sambar", "Make rasam", "Cook vegetables", "Serve with rice and accompaniments"] }
+      ],
+      nonveg: [
+        { id: 11, name: "Chicken Biryani", type: "Dinner", img: "./image/biri.jpg", details: "Fragrant basmati rice with tender chicken pieces.", price: 250, quantity: 1, ingredients: ["Basmati Rice", "Chicken", "Onions", "Tomatoes", "Yogurt", "Spices", "Ghee"], cookingTime: "50 minutes", instructions: ["Marinate chicken", "Cook rice", "Layer with chicken", "Cook on dum"] },
+        { id: 12, name: "Butter Chicken", type: "Lunch", img: "./image/butter.jpg", details: "Rich and creamy tomato-based chicken curry.", price: 280, quantity: 1, ingredients: ["Chicken", "Tomatoes", "Onions", "Cashews", "Cream", "Butter", "Spices"], cookingTime: "35 minutes", instructions: ["Marinate chicken", "Grill chicken", "Make tomato gravy", "Add cream and butter"] },
+        { id: 13, name: "Chicken Fried Rice", type: "Lunch", img: "./image/ck.jpg", details: "Delicious fried rice with succulent chicken pieces.", price: 200, quantity: 1, ingredients: ["Basmati Rice", "Chicken", "Vegetables", "Soy Sauce", "Garlic", "Oil"], cookingTime: "25 minutes", instructions: ["Cook rice", "Stir-fry chicken", "Add vegetables", "Mix with rice"] },
+        { id: 14, name: "Mutton Curry", type: "Dinner", img: "./image/mcurry.jpg", details: "Spicy mutton curry with aromatic spices.", price: 320, quantity: 1, ingredients: ["Mutton", "Onions", "Tomatoes", "Ginger", "Garlic", "Spices", "Oil"], cookingTime: "60 minutes", instructions: ["Marinate mutton", "Sauté onions", "Add spices", "Cook until tender"] },
+        { id: 15, name: "Fish Curry", type: "Lunch", img: "./image/fcurry.jpg", details: "Coconut-based fish curry with tangy flavors.", price: 240, quantity: 1, ingredients: ["Fish", "Coconut Milk", "Onions", "Tomatoes", "Tamarind", "Spices", "Curry Leaves"], cookingTime: "30 minutes", instructions: ["Clean fish", "Prepare coconut gravy", "Add tamarind", "Cook fish in gravy"] },
+        { id: 16, name: "Chicken Tikka", type: "Dinner", img: "./image/tikka.jpg", details: "Grilled chicken marinated in yogurt and spices.", price: 260, quantity: 1, ingredients: ["Chicken", "Yogurt", "Ginger", "Garlic", "Spices", "Lemon", "Oil"], cookingTime: "40 minutes", instructions: ["Marinate chicken", "Skewer pieces", "Grill until done", "Serve hot"] },
+        { id: 17, name: "Egg Curry", type: "Lunch", img: "./image/egg.jpg", details: "Hard-boiled eggs in spicy onion-tomato gravy.", price: 180, quantity: 1, ingredients: ["Eggs", "Onions", "Tomatoes", "Ginger", "Garlic", "Spices", "Oil"], cookingTime: "25 minutes", instructions: ["Boil eggs", "Prepare gravy", "Add eggs", "Simmer together"] },
+        { id: 18, name: "Chicken Thali", type: "Dinner", img: "./image/img6.jpg", details: "Complete South Indian non-vegetarian meal with chicken curry, rice, and accompaniments.", price: 300, quantity: 1, ingredients: ["Rice", "Chicken Curry", "Rasam", "Vegetables", "Pickles", "Papad", "Curd"], cookingTime: "45 minutes", instructions: ["Prepare chicken curry", "Make rasam", "Cook vegetables", "Serve with rice"] }
+      ],
+      icecream: [
+        { id: 19, name: "Vanilla Ice Cream", type: "Dessert", img: "./image/v.jpg", details: "Classic vanilla ice cream with rich flavor.", price: 80, quantity: 1, ingredients: ["Milk", "Cream", "Sugar", "Vanilla Extract", "Egg Yolks"], cookingTime: "4 hours", instructions: ["Heat milk and cream", "Mix with sugar", "Add vanilla", "Freeze until set"] },
+        { id: 20, name: "Chocolate Ice Cream", type: "Dessert", img: "./image/c.jpg", details: "Rich chocolate ice cream with cocoa flavor.", price: 90, quantity: 1, ingredients: ["Milk", "Cream", "Sugar", "Cocoa Powder", "Chocolate Chips"], cookingTime: "4 hours", instructions: ["Heat milk and cream", "Add cocoa powder", "Mix chocolate chips", "Freeze until set"] },
+        { id: 21, name: "Strawberry Ice Cream", type: "Dessert", img: "./image/s.jpg", details: "Fresh strawberry ice cream with real fruit.", price: 85, quantity: 1, ingredients: ["Milk", "Cream", "Sugar", "Fresh Strawberries", "Vanilla"], cookingTime: "4 hours", instructions: ["Puree strawberries", "Mix with milk", "Add sugar", "Freeze until set"] },
+        { id: 22, name: "Mango Ice Cream", type: "Dessert", img: "./image/m.jpg", details: "Creamy mango ice cream with tropical flavor.", price: 95, quantity: 1, ingredients: ["Milk", "Cream", "Sugar", "Mango Pulp", "Cardamom"], cookingTime: "4 hours", instructions: ["Puree mango", "Mix with milk", "Add cardamom", "Freeze until set"] }
+      ],
+      juice: [
+        { id: 23, name: "Orange Juice", type: "Beverage", img: "./image/org.jpg", details: "Fresh orange juice with vitamin C.", price: 60, quantity: 1, ingredients: ["Fresh Oranges", "Sugar", "Ice"], cookingTime: "5 minutes", instructions: ["Extract orange juice", "Add sugar if needed", "Serve chilled", "Garnish with mint"] },
+        { id: 24, name: "Apple Juice", type: "Beverage", img: "./image/app.jpg", details: "Pure apple juice with natural sweetness.", price: 65, quantity: 1, ingredients: ["Fresh Apples", "Lemon Juice", "Sugar", "Ice"], cookingTime: "5 minutes", instructions: ["Extract apple juice", "Add lemon juice", "Sweeten if needed", "Serve chilled"] },
+        { id: 25, name: "Mango Juice", type: "Beverage", img: "./image/m.jpg", details: "Sweet mango juice with tropical taste.", price: 70, quantity: 1, ingredients: ["Mango Pulp", "Sugar", "Milk", "Ice"], cookingTime: "5 minutes", instructions: ["Blend mango pulp", "Add milk", "Sweeten", "Serve chilled"] },
+        { id: 26, name: "Pineapple Juice", type: "Beverage", img: "./image/pin.jpg", details: "Tangy pineapple juice with tropical flavor.", price: 68, quantity: 1, ingredients: ["Fresh Pineapple", "Sugar", "Mint", "Ice"], cookingTime: "5 minutes", instructions: ["Extract pineapple juice", "Add sugar", "Garnish with mint", "Serve chilled"] }
+      ],
+      chats: [
+        { id: 27, name: "Samosa", type: "Snack", img: "./image/sam.jpg", details: "Crispy fried pastry with spiced potato filling.", price: 40, quantity: 1, ingredients: ["Flour", "Potatoes", "Onions", "Spices", "Oil"], cookingTime: "30 minutes", instructions: ["Make dough", "Prepare filling", "Shape samosas", "Deep fry"] },
+        { id: 28, name: "Pakora", type: "Snack", img: "./image/p.jpg", details: "Deep-fried vegetable fritters with gram flour.", price: 45, quantity: 1, ingredients: ["Gram Flour", "Vegetables", "Spices", "Oil"], cookingTime: "20 minutes", instructions: ["Mix batter", "Dip vegetables", "Deep fry", "Serve hot"] },
+        { id: 29, name: "Bhel Puri", type: "Snack", img: "./image/bhel.jpg", details: "Mumbai street food with puffed rice and chutneys.", price: 50, quantity: 1, ingredients: ["Puffed Rice", "Onions", "Tomatoes", "Chutneys", "Sev"], cookingTime: "10 minutes", instructions: ["Mix puffed rice", "Add vegetables", "Top with chutneys", "Garnish with sev"] },
+        { id: 30, name: "Pani Puri", type: "Snack", img: "./image/puri.jpg", details: "Hollow puris filled with spiced water and chutney.", price: 55, quantity: 1, ingredients: ["Puris", "Spiced Water", "Chutney", "Potatoes", "Chickpeas"], cookingTime: "15 minutes", instructions: ["Make puris", "Prepare spiced water", "Fill puris", "Serve immediately"] }
+      ]
+    };
+
+    // Get all recipes function
+    function getAllRecipes() {
+      return [...recipes.veg, ...recipes.nonveg, ...recipes.icecream, ...recipes.juice, ...recipes.chats];
+    }
+
+    // Load wishlist function
+    function loadWishlist() {
+      const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+      
+      if (wishlist.length === 0) {
+        // Show empty message for all sections
+        document.getElementById('wishlist-veg').innerHTML = '<p class="empty-wishlist">No veg recipes in wishlist</p>';
+        document.getElementById('wishlist-nonveg').innerHTML = '<p class="empty-wishlist">No non-veg recipes in wishlist</p>';
+        document.getElementById('wishlist-icecream').innerHTML = '<p class="empty-wishlist">No ice cream recipes in wishlist</p>';
+        document.getElementById('wishlist-juice').innerHTML = '<p class="empty-wishlist">No juice recipes in wishlist</p>';
+        document.getElementById('wishlist-chats').innerHTML = '<p class="empty-wishlist">No chat recipes in wishlist</p>';
+        return;
+      }
+
+      // Group wishlist items by category
+      const vegItems = wishlist.filter(item => recipes.veg.some(r => r.id === item.id));
+      const nonvegItems = wishlist.filter(item => recipes.nonveg.some(r => r.id === item.id));
+      const icecreamItems = wishlist.filter(item => recipes.icecream.some(r => r.id === item.id));
+      const juiceItems = wishlist.filter(item => recipes.juice.some(r => r.id === item.id));
+      const chatsItems = wishlist.filter(item => recipes.chats.some(r => r.id === item.id));
+
+      // Display each category
+      displayWishlistCategory('wishlist-veg', vegItems);
+      displayWishlistCategory('wishlist-nonveg', nonvegItems);
+      displayWishlistCategory('wishlist-icecream', icecreamItems);
+      displayWishlistCategory('wishlist-juice', juiceItems);
+      displayWishlistCategory('wishlist-chats', chatsItems);
+    }
+
+    function displayWishlistCategory(containerId, items) {
+      const container = document.getElementById(containerId);
+      
+      if (items.length === 0) {
+        const category = containerId.replace('wishlist-', '');
+        container.innerHTML = `<p class="empty-wishlist">No ${category} recipes in wishlist</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="card" onclick="viewDetails(${item.id}, 'wishlist')">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="card-content">
+            <h3>${item.name}</h3>
+            <p>${item.details}</p>
+            <div class="price-section">
+              <span class="price">₹${item.price}</span>
+            </div>
+            <div class="card-actions">
+              <button onclick="event.stopPropagation(); addToCart(${item.id})" class="cart-add-btn">🛒 Add to Cart</button>
+              <button onclick="event.stopPropagation(); removeFromWishlist(${item.id})" class="remove-btn">🗑️ Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeFromWishlist(id) {
+      let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+      wishlist = wishlist.filter(item => item.id !== id);
+      localStorage.setItem('wishlist', JSON.stringify(wishlist));
+      loadWishlist(); // Reload the wishlist
+    }
+
+    function addToCart(recipeId) {
+      const recipe = getAllRecipes().find(r => r.id === recipeId);
+      if (!recipe) return;
+      
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const existingItem = cart.find(item => item.id === recipeId);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          id: recipe.id,
+          name: recipe.name,
+          price: recipe.price,
+          quantity: 1,
+          img: recipe.img,
+          type: recipe.type
+        });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert('Added to cart!');
+    }
+
+    function viewDetails(id, returnTo) {
+      localStorage.setItem('returnTo', returnTo || 'home');
+      localStorage.setItem('recipeId', id);
+      window.location = 'details.html';
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      const isDark = body.classList.contains('dark-mode');
+      
+      if (isDark) {
+        body.classList.remove('dark-mode');
+        localStorage.setItem('darkMode', 'false');
+      } else {
+        body.classList.add('dark-mode');
+        localStorage.setItem('darkMode', 'true');
+      }
+    }
+
+    function applyWishlistFilter() {
+      const filter = document.getElementById('wishlist-filter').value;
+      
+      // Get all section containers
+      const sections = ['veg', 'nonveg', 'icecream', 'juice', 'chats'];
+      const container = document.querySelector('.wishlist-content');
+      
+      if (filter === 'all') {
+        // Show all sections in original order
+        sections.forEach(section => {
+          const sectionElement = document.getElementById(`wishlist-${section}`);
+          const titleElement = sectionElement.previousElementSibling;
+          sectionElement.style.display = 'block';
+          titleElement.style.display = 'block';
+        });
+      } else {
+        // Hide all sections first
+        sections.forEach(section => {
+          const sectionElement = document.getElementById(`wishlist-${section}`);
+          const titleElement = sectionElement.previousElementSibling;
+          sectionElement.style.display = 'none';
+          titleElement.style.display = 'none';
+        });
+        
+        // Show selected section first
+        const selectedSection = document.getElementById(`wishlist-${filter}`);
+        const selectedTitle = selectedSection.previousElementSibling;
+        
+        if (selectedSection && selectedTitle && container) {
+          // Move selected section to top of content container
+          container.insertBefore(selectedTitle, container.firstChild);
+          container.insertBefore(selectedSection, selectedTitle.nextSibling);
+          
+          // Show the selected section
+          selectedSection.style.display = 'block';
+          selectedTitle.style.display = 'block';
+        }
+        
+        // Show remaining sections in original order
+        sections.forEach(section => {
+          if (section !== filter) {
+            const sectionElement = document.getElementById(`wishlist-${section}`);
+            const titleElement = sectionElement.previousElementSibling;
+            sectionElement.style.display = 'block';
+            titleElement.style.display = 'block';
+          }
+        });
+      }
+      
+      // Provide visual feedback
+      const filterBtn = document.querySelector('.wishlist-filter-btn');
+      filterBtn.style.background = 'linear-gradient(135deg, #4caf50 0%, #45a049 100%)';
+      setTimeout(() => {
+        filterBtn.style.background = 'linear-gradient(135deg, #1e88e5 0%, #1565c0 100%)';
+      }, 500);
+    }
+
+    // Load wishlist when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      loadWishlist();
+      
+      // Add event listener to filter dropdown for automatic filtering
+      const filterSelect = document.getElementById('wishlist-filter');
+      if (filterSelect) {
+        filterSelect.addEventListener('change', applyWishlistFilter);
+      }
+    });
+  </script>
+</body>
+</html>
